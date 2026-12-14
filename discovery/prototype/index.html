@@ -136,12 +136,51 @@ dialog .actions button{flex:1}
 @media(max-width:880px){.surface:not(.mini *){grid-template-columns:1fr}.edit:not(.mini *){padding:30px 6% 34px;border:0;border-bottom:1px solid var(--line)}.pane:not(.mini *){padding:24px 6%}.panel:not(.mini *){max-width:560px}.brand{font-size:1.3rem}.mode button{padding:9px 12px}.intro h1{font-size:2.2rem}.intro p{font-size:1rem;margin-bottom:15px}#overview{gap:20px}.cap h2{font-size:.96rem}}
 @media(max-width:770px){#overview{grid-template-columns:1fr;gap:22px;max-width:580px;padding:30px 5%}.top{height:auto;grid-template-columns:1fr 1fr;gap:12px;padding:15px 5% 12px}.mode{grid-row:2;grid-column:1/-1}.mode button{flex:1;padding:8px 4px}.topAction{font-size:.88rem;padding:4px 0}.brand svg{width:32px}.intro h1{font-size:2.4rem}.intro h1 br{display:none}.cap h2{font-size:1rem}.surface:not(.mini *) .panel h1{font-size:1.8rem}.surface:not(.mini *) .progress{margin-bottom:24px}.surface:not(.mini *) .messageText{font-size:1.18rem}.surface:not(.mini *) .steps{font-size:.85rem}.actions button{padding:13px 15px}.actions .secondary{min-width:78px}dialog{padding:20px}}
 @media(max-width:400px){.cap>span{font-size:.78rem}.cap h2{font-size:.92rem}.variant button{font-size:.8rem;padding:4px 7px}.testRow>div:not(.mini *){font-size:.89rem}.topAction{white-space:nowrap}}
+
+#trialIntro{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:32px 5%}
+.welcome{width:min(100%,560px);background:white;box-shadow:0 12px 40px #19396b0d,0 0 0 1px var(--line);border-radius:20px;overflow:hidden}
+.welcome .landscape{height:clamp(125px,22vh,205px);overflow:hidden;display:flex;align-items:center}
+.welcome .landscape svg{width:100%;height:auto}
+.welcome section{padding:clamp(22px,4vw,36px)}
+.welcome h1{font-size:clamp(1.7rem,3vw,2.1rem);letter-spacing:-.04em;line-height:1.13;margin:10px 0 16px}
+.welcome p{color:var(--hint);margin-bottom:14px}
+.welcome button{width:100%;margin-top:8px}
+.welcome small{display:block;color:var(--hint);font-size:.875rem;margin-top:16px}
+#trialIndicator{display:flex;align-items:center;gap:8px;color:var(--blue);font-size:.93rem;font-weight:600;justify-self:center}
+.elapsed{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #d5e2ff;background:#f0f5ff;border-radius:14px;padding:14px 18px;margin:20px 0}
+.elapsed span{display:block;font-size:.88rem;color:#425675}
+.elapsed strong{display:block;font-size:1.92rem;line-height:1.28;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.elapsed button{color:var(--blue);min-height:42px}
+#trialCopy{width:100%;font-size:.94rem}
+.summary .report{margin-top:14px}
+.summary .testRow{padding:12px 0}
+.summary .status{width:44px;height:44px;margin-bottom:12px}
+.summary .progress{margin-bottom:20px}
+.summary .actions{margin-top:18px}
+.summary details{margin-top:12px;overflow-wrap:anywhere;font-size:.94rem}
+.summary summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0}
+.summary dl{margin:6px 0}
+.summary dt{font-weight:600;color:var(--hint);font-size:.875rem}
+.summary dd{margin:1px 0 9px;white-space:pre-wrap}
+@media(max-width:900px){.top{gap:8px}.mode button{padding:8px 10px}}
+@media(max-width:770px){.mode button{font-size:.87rem;gap:4px;padding:9px 5px}#trialIntro{min-height:0}#trialIndicator{grid-row:2;grid-column:1/-1}.topAction{justify-self:end}}
+@media(max-width:420px){.mode button svg{display:none}.elapsed{padding:12px}.elapsed button{font-size:.86rem}}
 </style></head><body>
 <header class="top">
 <div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2454e6"/><path d="M7 12.5 20 21l13-8.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#fff"/><path d="M8 11h24l-12 7z" fill="#c2dbff"/><path d="m7 28 9-7m8 0 9 7" fill="none" stroke="#bdd5fa" stroke-width="1.6"/></svg>Маяк</div>
-<nav class="mode" aria-label="Режим просмотра"><button id="grid">Канвас</button><button id="play">Прототип</button></nav>
+<nav class="mode" aria-label="Режим просмотра"><button id="grid">Канвас</button><button id="play">Прототип</button><button id="test">Тест</button></nav>
+<div id="trialIndicator" hidden></div>
 <button class="topAction" id="tool"></button>
 </header>
+<main id="trialIntro" class="dots" hidden>
+<article class="welcome"><div class="landscape" aria-hidden="true"></div><section>
+<div class="kicker">Тестирование · Маяк</div>
+<h1>Соберите приглашение на вебинар</h1>
+<p>Подготовьте материалы, которые вам дал модератор. Соберите по ним письмо самостоятельно.</p>
+<p>Отсчёт начнётся, когда вы нажмёте «Начать тест», и остановится при первой проверке письма. Ограничения по времени нет.</p>
+<button class="primary" id="beginTrial">Начать тест</button>
+<small>Результат останется в этой вкладке до следующего теста, выхода из режима или обновления страницы.</small>
+</section></article></main>
 <main id="canvas" class="dots"><div id="overview"></div></main>
 <main id="app" hidden></main>
 <dialog id="settings" aria-labelledby="modalHeading"><form id="exampleForm"><h2 id="modalHeading">Данные примера</h2><p>Изменения видны на артбордах в этом браузере. В пустом письме поля останутся чистыми.</p><div id="exampleFields"></div><p id="note" role="alert"></p><div class="actions"><button type="button" class="secondary" id="cancel">Отмена</button><button class="primary" type="submit">Применить</button></div><button style="margin-top:16px;color:var(--hint)" type="button" id="defaults">Вернуть исходный пример</button></form></dialog>
@@ -256,8 +295,82 @@ function header(show){
  tool.innerHTML=show?icon('edit')+'Данные примера':icon('restart')+'Начать заново';
  document.title=show?'Маяк — канвас письма':'Маяк — '+titles[step];
 }
+
+// The timer belongs only to a single, explicitly started research session.
+const intro=q('#trialIntro'), testTab=q('#test'), indicator=q('#trialIndicator');
+const watch='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 4v4l3 2"/></svg>';
+const copyIcon='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>';
+let trial=null;
+function setMode(hash){
+ if(location.hash===hash)return;
+ try{history.replaceState(null,'',location.href.split('#')[0]+hash)}catch{location.hash=hash}
+}
+function testHeader(){
+ let measuring=!!trial,ready=measuring&&trial.started===null,done=measuring&&trial.elapsed!==null;
+ intro.hidden=!ready;
+ q('.mode').hidden=measuring&&!ready;
+ indicator.hidden=!measuring||ready;
+ testTab.setAttribute('aria-pressed',String(ready));
+ if(!measuring)return;
+ document.title='Маяк — '+(ready?'Тестирование':done?'Результат теста':titles[step]);
+ indicator.innerHTML=watch+(done?'Замер завершён':'Идёт тестирование');
+ tool.hidden=ready;
+ tool.textContent=done?'Выйти из теста':'Прервать тест';
+}
+function prepareTrial(){
+ setMode('#test');
+ state={...empty};active=false;step=1;phone=false;
+ trial={started:null,elapsed:null};
+ app.replaceChildren();canvas.hidden=true;app.hidden=true;
+ q('#grid').setAttribute('aria-pressed','false');q('#play').setAttribute('aria-pressed','false');
+ testHeader();window.scrollTo(0,0);
+ q('#beginTrial').focus({preventScroll:true});
+}
+function exitTrial(){
+ if(!trial)return;
+ trial=null;active=false;step=1;state={...empty};phone=false;
+ app.replaceChildren();intro.hidden=true;tool.hidden=false;indicator.hidden=true;
+ q('.mode').hidden=false;testTab.setAttribute('aria-pressed','false');setMode('');
+}
+function finishTime(){
+ if(!trial||trial.started===null||trial.elapsed!==null)return;
+ trial.elapsed=Math.max(0,Math.round(performance.now()-trial.started));
+}
+function timeLabel(ms){
+ const seconds=Math.floor(ms/1000);
+ return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+','+String(ms%1000).padStart(3,'0').slice(0,1);
+}
+function showSummary(){
+ const duration=timeLabel(trial.elapsed);
+ const failed=checks(state).filter(([,err])=>err).map(([field])=>field);
+ const summary='Маяк · Время до первой проверки — '+duration+' ('+(Math.floor(trial.elapsed/100)/10).toFixed(1).replace('.',',')+' с). '+(failed.length?'Замечания — '+failed.join(', '):'Ошибок в ссылках не найдено')+'.';
+ let panel=q('.panel',app);
+ panel.classList.add('summary');
+ q('h1',panel).insertAdjacentHTML('afterend','<section class="elapsed"><div><span>Время до проверки</span><strong id="duration">'+duration+'</strong></div><button id="copyTrial">'+copyIcon+'Скопировать</button></section><textarea id="trialCopy" aria-label="Результат для копирования" hidden readonly></textarea>');
+ panel.insertAdjacentHTML('beforeend','<details><summary>Данные для сверки с заданием</summary><dl>'+Object.entries(refs).map(([key,[name]])=>'<dt>'+name+'</dt><dd>'+esc(state[key]||'Не заполнено')+'</dd>').join('')+'</dl></details><div class="actions"><button id="newTrial" class="primary">Новый тест</button></div>');
+ const btn=q('#copyTrial'),fallback=q('#trialCopy');
+ btn.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(summary);
+   btn.innerHTML=icon('check')+'Скопировано';
+  }catch{
+   fallback.hidden=false;fallback.value=summary;fallback.focus();fallback.select();btn.textContent='Выделить текст';
+  }
+ };
+ q('#newTrial').onclick=prepareTrial;
+}
+testTab.innerHTML=watch+'Тест';
+testTab.onclick=prepareTrial;
+q('#beginTrial').onclick=()=>{
+ if(!trial||trial.started!==null)return;
+ trial.started=performance.now();
+ start();
+};
+q('.landscape',intro).innerHTML=hero.replace(/(id="|url\(#)(sky|sea|fleck)/g,'$1$2-intro');
+
 function render(){
- active=true;header(false);app.innerHTML=surface(step,state,'app',phone);
+ active=true;header(false);testHeader();app.innerHTML=surface(step,state,'app',phone);
+ if(trial&&trial.elapsed!==null)showSummary();
  let form=q('form',app);
  if(form){
   form.oninput=ev=>{
@@ -265,7 +378,7 @@ function render(){
    q('.mail',app).innerHTML=preview(state,'app');
    if(step===4)q('output',app).textContent=address(state)||'Появится после ввода адреса';
   };
-  form.onsubmit=ev=>{ev.preventDefault();if(step<5){step++;render()}};
+  form.onsubmit=ev=>{ev.preventDefault();if(step===4)finishTime();if(step<5){step++;render()}};
   if(step>1)q('[data-back]',app).onclick=()=>{step--;render()};
  }
  q('.mail',app).onclick=e=>{if(e.target.closest('a'))e.preventDefault()};
@@ -304,9 +417,14 @@ function exampleFields(data){
  q('#note').textContent='';
 }
 q('#grid').innerHTML=icon('grid')+'Канвас';q('#play').innerHTML=icon('play')+'Прототип';
-q('#grid').onclick=()=>{gallery();window.scrollTo(0,0)};
-q('#play').onclick=()=>{if(active)render();else start()};
-tool.onclick=()=>{if(!canvas.hidden){exampleFields(sample);settings.showModal()}else start()};
+q('#grid').onclick=()=>{exitTrial();gallery();window.scrollTo(0,0)};
+q('#play').onclick=()=>{exitTrial();if(active)render();else start()};
+tool.onclick=()=>{
+ if(trial){
+  if(trial.elapsed===null&&!confirm('Прервать тест? Введённые данные и время будут сброшены.'))return;
+  exitTrial();gallery();window.scrollTo(0,0);return;
+ }
+ if(!canvas.hidden){exampleFields(sample);settings.showModal()}else start()};
 q('#cancel').onclick=()=>settings.close();
 q('#defaults').onclick=()=>exampleFields(example);
 q('#exampleForm').onsubmit=e=>{
@@ -316,5 +434,5 @@ q('#exampleForm').onsubmit=e=>{
  sample=data;try{localStorage.setItem('mayak-sample-v1',JSON.stringify(data))}catch{}
  settings.close();gallery();
 };
-if(location.hash==='#start')start();else gallery();
+if(location.hash==='#test')prepareTrial();else if(location.hash==='#start')start();else gallery();
 </script></body></html>
