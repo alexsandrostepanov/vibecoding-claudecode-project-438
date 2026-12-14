@@ -1,5 +1,6 @@
 # От идеи до прототипа с Клодом
 
+[Канвас «Маяк» · 5 артбордов](https://mayak-mail-canvas-438.reflectivechime256.chatgpt.site) · [Описание продукта](discovery/product.md) · [Макет на GitHub](discovery/prototype/canvas.svg)
 
 [![hexlet-check](https://github.com/alexsandrostepanov/vibecoding-claudecode-project-438/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/alexsandrostepanov/vibecoding-claudecode-project-438/actions)
 
@@ -31,7 +32,17 @@ cd vibecoding-claudecode-project-438
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+### Маяк — пошаговая сборка email-письма
+
+[Открыть пустое письмо](https://mayak-mail-canvas-438.reflectivechime256.chatgpt.site/#start) · [Посмотреть сценарии и тестовые данные](discovery/spec.md#сценарии)
+
+Канвас в Sites доступен владельцу. Для автономного запуска скачайте [index.html](discovery/prototype/index.html) кнопкой **Download raw file** на GitHub и откройте его в браузере. Установка и подключение к сети не нужны.
+
+- **Основной путь.** Нажмите «Начать с нуля». Укажите компанию, текст и подпись кнопки, затем добавьте ссылку для отписки, адрес кнопки и три UTM-метки. Нажмите «Проверить письмо». У всех трёх строк должна появиться отметка «В порядке».
+- **Ошибка.** В новом запуске оставьте поле отписки пустым, остальные поля заполните так же. Отчёт укажет на пропуск в футере на шаге 3.
+- **Редактирование.** Кнопка «Данные примера» меняет содержимое артбордов в текущем браузере. На втором артборде переключайте «Текст» и «Футер». Чтобы вручную менять элементы макета, откройте [SVG с пятью группами](discovery/prototype/canvas.svg) в векторном редакторе.
+
+![Пять артбордов «Маяка» с пустым письмом, содержанием, настройкой ссылок и двумя результатами проверки](discovery/prototype/canvas.svg)
 
 ---
 

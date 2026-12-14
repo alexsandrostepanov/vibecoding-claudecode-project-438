@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маяк — сборка письма</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#15213c;--hint:#566781;--blue:#2454e6;--line:#dce2ed;--faint:#f1f5fd;--ok:#097054;--red:#b32b37;--sky:#f2f5fc;font:16px/1.48 Inter, -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--sky)}
+body,h1,h2,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.94rem;font-weight:600;padding:0}
+button:hover{color:var(--blue)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #679aff;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 3.8vw;height:76px;background:white;border-bottom:1px solid var(--line);position:relative;z-index:2}
+.brand{font-size:1.55rem;font-weight:750;letter-spacing:-.06em;display:flex;align-items:center;gap:9px}
+.mode,.devices,.variant{display:inline-flex;align-items:stretch;gap:4px;padding:4px;background:#edf1f8;border-radius:12px}
+.mode button{padding:9px 18px;font-size:.93rem;color:var(--hint);border-radius:9px}
+.mode button[aria-pressed=true],.devices button[aria-pressed=true],.variant button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #1828441a}
+.mode button[aria-pressed=true] svg{color:var(--blue)}
+.topAction{justify-self:end;padding:10px 0;color:#455572}
+.primary,.secondary{padding:14px 22px;min-height:50px;border-radius:12px;line-height:1.3;font-size:1rem}
+.primary,.primary:hover{color:white;background:var(--blue);box-shadow:0 3px 6px #2454e626}
+.primary:hover{background:#1543c9}
+.secondary{background:white;border:1px solid var(--line)}
+.primary:active,.secondary:active{transform:translateY(1px)}
+.dots{background-color:var(--sky);background-image:radial-gradient(#d5ddec 0.85px,transparent 1px);background-size:18px 18px}
+#overview{min-height:calc(100vh - 76px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 26px;align-content:center;max-width:1710px;padding:32px 3.8vw 48px;margin:0 auto}
+[hidden]{display:none!important}
+.intro{align-self:center;max-width:440px;padding:0 10px 0 0}
+.kicker{font-size:.8rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+.intro h1{font-size:clamp(2rem,3.2vw,3.5rem);line-height:1.045;letter-spacing:-.055em;margin:15px 0}
+.intro p{max-width:370px;font-size:1.02rem;line-height:1.5;color:var(--hint);margin-bottom:23px}
+.holder{min-width:0;align-self:start}
+.cap{height:44px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.cap h2{font-size:1.025rem;font-weight:650;letter-spacing:-.02em}
+.cap>span{display:flex;gap:6px;align-items:center;color:#5a6c85;font-size:.875rem;white-space:nowrap;margin-left:auto}
+.cap>.good{color:var(--ok)}.cap>.bad{color:var(--red)}
+.variant{margin-left:auto;background:#e1e8f4;gap:0;padding:3px;border-radius:10px}
+.variant button{border-radius:8px;font-size:.87rem;font-weight:600;padding:5px 10px;color:var(--hint)}
+.mini{position:relative;display:block;width:100%;aspect-ratio:1080/690;border-radius:14px;overflow:hidden;box-shadow:0 5px 18px #1839600c,0 1px 2px #18396013,0 0 0 1px #bfcce0;transition:.18s ease}
+.mini:hover,.mini:focus-within{box-shadow:0 12px 30px #1a3b7d1b,0 0 0 2px var(--blue);transform:translateY(-2px)}
+.mini>button{position:absolute;inset:0;z-index:1;width:100%;height:100%;background:transparent}
+.mini>button:focus-visible{outline-offset:-4px;border-radius:14px}
+.lens{display:flex;align-items:center;justify-content:center;background:white;border-radius:10px;width:36px;height:36px;box-shadow:0 2px 9px #0f24412b;opacity:0;position:absolute;top:10px;right:10px;color:var(--blue)}
+.mini:hover .lens,.mini:focus-within .lens{opacity:1}
+.surface{display:grid;grid-template-columns:minmax(430px,42fr) minmax(0,58fr);min-height:calc(100vh - 76px);text-align:left;background:white;width:100%}
+.mini .surface{width:1080px;height:690px;min-height:0;transform-origin:top left;pointer-events:none;position:absolute;left:0;top:0}
+.edit{display:flex;justify-content:center;align-items:flex-start;background:#fff;border-right:1px solid var(--line);padding:clamp(35px,5vh,84px) clamp(30px,4vw,85px) 40px}
+.panel{max-width:470px;width:100%;min-width:0}
+.steps{display:flex;justify-content:space-between;align-items:center;color:var(--hint);font-size:.9rem;font-weight:500;gap:10px}
+.steps b{font-weight:650;color:var(--blue)}
+.progress{display:flex;gap:6px;margin:12px 0 38px}
+.progress span{height:5px;flex:1;background:#e5eaf3;border-radius:5px}
+.progress .on{background:var(--blue)}
+.panel h1{font-size:clamp(1.95rem,2.4vw,2.6rem);font-weight:680;letter-spacing:-.048em;line-height:1.14;margin-bottom:12px}
+.sub{font-size:1rem;color:var(--hint);line-height:1.5;margin:0 0 27px;max-width:42ch}
+.field{display:block;margin-bottom:19px;min-width:0}
+.field span{display:block;font-size:.91rem;font-weight:600;margin-bottom:7px;letter-spacing:-.01em}
+input,textarea{width:100%;border:1px solid #bfcbdf;border-radius:10px;background:white;min-height:48px;padding:12px 14px;display:block;line-height:1.4;box-shadow:0 1px 2px #11284c06}
+textarea{resize:vertical;min-height:108px}
+input::placeholder,textarea::placeholder{color:#7a899f}
+input:focus,textarea:focus{border-color:var(--blue);outline:3px solid #e1eaff;outline-offset:0}
+.actions{display:flex;gap:12px;margin-top:30px}
+.actions .primary{flex:1}
+.actions .secondary{min-width:105px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.fields .field:last-child{grid-column:1/-1}
+.linkbox{border-radius:11px;background:#f1f5fd;padding:12px 14px;overflow-wrap:anywhere;line-height:1.45;color:#344970;font-size:.9rem}
+.linkbox span{display:block;font-size:.83rem;color:#425675;font-weight:650;margin-bottom:4px}
+.linkbox output{display:block;min-height:1.4em}
+.compact .progress{margin-bottom:23px}
+.compact .sub{margin-bottom:18px}
+.compact .field{margin-bottom:14px}
+.compact .actions{margin-top:20px}
+.compact .field span{margin-bottom:5px}
+.compact input{min-height:44px;padding:10px 12px}
+.pane{display:flex;align-items:center;flex-direction:column;justify-content:flex-start;padding:clamp(28px,4vh,74px) 6.5% 46px;min-width:0}
+.previewHead{margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:560px;font-size:.95rem;font-weight:600;color:#425372}
+.devices{background:#e2e8f4;padding:3px;border-radius:11px}
+.devices button{color:#556885;border-radius:8px;width:42px;height:33px}
+.mail{width:100%;max-width:560px;background:white;box-shadow:0 14px 40px #1836600e,0 3px 6px #16285408,0 0 0 1px #dce3f0;overflow:hidden;border-radius:16px;transition:max-width .25s ease;text-align:center;overflow-wrap:anywhere}
+.sender{display:flex;align-items:center;gap:9px;padding:18px 6%;font-size:1.25rem;font-weight:750;letter-spacing:-.04em;text-align:left}
+.sender svg{width:30px}
+.banner svg{width:100%;height:auto}
+.message{padding:27px 8% 30px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.messageText{font-size:1.5rem;line-height:1.22;font-weight:700;letter-spacing:-.03em;max-width:24ch;white-space:pre-line}
+.cta{display:inline-block;background:#163b9c;padding:12px 29px;font-size:1rem;color:white;font-weight:650;text-decoration:none;border-radius:9px;min-width:154px;max-width:100%}
+.details{border-top:1px solid #e9edf6;font-size:.875rem;color:var(--hint);line-height:1.75;padding:15px 14px 18px}
+.details a{display:block;color:#495c7d;text-decoration:underline;text-underline-offset:3px}
+.details .missing{color:var(--red);font-weight:600}
+.blank{height:13px;width:112px;background:#e8ecf5;border-radius:6px;display:block}
+.messageText:empty{width:87%;height:45px;padding:0 5%;max-width:none;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.messageText:empty:before,.messageText:empty:after{content:"";height:14px;background:#e9edf5;border-radius:6px;width:100%}
+.messageText:empty:after{width:65%}
+.cta:empty{background:#eff3fa;min-height:45px;display:grid;place-items:center}
+.cta:empty:after{content:"";width:85px;height:10px;background:#dce4f2;border-radius:5px}
+.details .blank{margin:7px auto;width:85px;height:10px}
+.phone .mail{max-width:335px}
+.phone .messageText{font-size:1.25rem}
+.status{width:54px;height:54px;display:grid;place-items:center;background:#dff7ee;color:var(--ok);border-radius:50%;margin:0 0 20px}
+.status.bad{background:#ffeaeb;color:var(--red)}
+.report{margin-top:28px;border-top:1px solid var(--line)}
+.testRow{padding:17px 0;border-bottom:1px solid var(--line)}
+.testRow>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.98rem;font-weight:600}
+.testRow span{display:flex;align-items:center;gap:5px;color:var(--ok);font-size:.88rem;white-space:nowrap;font-weight:600}
+.testRow .bad,.testRow p{color:var(--red)}
+.testRow p{margin:8px 0 0;font-size:.94rem;line-height:1.42}
+.clarify{margin-top:18px;color:var(--hint);font-size:.91rem}
+.mini .edit{padding:38px 35px}
+.mini .edit.compact{padding-top:27px}
+.mini .panel h1{font-size:2.1rem}
+.mini .pane{padding:24px 53px}
+.mini .previewHead{margin-bottom:15px}
+.mini .mail{max-width:520px}
+.mini .progress{margin-bottom:34px}
+.mini .compact .progress{margin-bottom:20px}
+.mini .compact .field{margin-bottom:11px}
+.mini .edit .field span,.mini .steps,.mini .previewHead,.mini .testRow span{font-size:1.04rem}
+.mini .edit input,.mini textarea,.mini .sub,.mini .primary,.mini .testRow>div,.mini .secondary,.mini .testRow p{font-size:1.09rem}
+.mini .compact input{padding:9px 12px}
+.mini .compact .field span{font-size:.95rem}
+.mini .compact .actions{margin-top:15px}
+.mini .linkbox{font-size:.93rem;padding:10px 12px}
+dialog{margin:auto;max-height:90dvh;padding:28px;max-width:min(540px,94vw);width:100%;border-radius:20px;border:1px solid var(--line);color:var(--ink);box-shadow:0 18px 65px #1822401a}
+dialog::backdrop{background:#12223f60}
+dialog h2{font-size:1.6rem;letter-spacing:-.035em;margin:0 0 8px}
+dialog p{margin:0 0 20px;color:var(--hint)}
+dialog .field{margin-bottom:12px}
+dialog input{padding:9px 12px;min-height:44px}
+dialog textarea{min-height:72px}
+dialog .actions{margin-top:18px}
+dialog .actions button{flex:1}
+#note{color:var(--red);font-size:.9rem;margin-bottom:0}
+@media(min-width:1650px){.edit:not(.mini *){padding-top:80px}}
+@media(max-width:1150px){#overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:880px){.surface:not(.mini *){grid-template-columns:1fr}.edit:not(.mini *){padding:30px 6% 34px;border:0;border-bottom:1px solid var(--line)}.pane:not(.mini *){padding:24px 6%}.panel:not(.mini *){max-width:560px}.brand{font-size:1.3rem}.mode button{padding:9px 12px}.intro h1{font-size:2.2rem}.intro p{font-size:1rem;margin-bottom:15px}#overview{gap:20px}.cap h2{font-size:.96rem}}
+@media(max-width:770px){#overview{grid-template-columns:1fr;gap:22px;max-width:580px;padding:30px 5%}.top{height:auto;grid-template-columns:1fr 1fr;gap:12px;padding:15px 5% 12px}.mode{grid-row:2;grid-column:1/-1}.mode button{flex:1;padding:8px 4px}.topAction{font-size:.88rem;padding:4px 0}.brand svg{width:32px}.intro h1{font-size:2.4rem}.intro h1 br{display:none}.cap h2{font-size:1rem}.surface:not(.mini *) .panel h1{font-size:1.8rem}.surface:not(.mini *) .progress{margin-bottom:24px}.surface:not(.mini *) .messageText{font-size:1.18rem}.surface:not(.mini *) .steps{font-size:.85rem}.actions button{padding:13px 15px}.actions .secondary{min-width:78px}dialog{padding:20px}}
+@media(max-width:400px){.cap>span{font-size:.78rem}.cap h2{font-size:.92rem}.variant button{font-size:.8rem;padding:4px 7px}.testRow>div:not(.mini *){font-size:.89rem}.topAction{white-space:nowrap}}
+</style></head><body>
+<header class="top">
+<div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2454e6"/><path d="M7 12.5 20 21l13-8.5V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#fff"/><path d="M8 11h24l-12 7z" fill="#c2dbff"/><path d="m7 28 9-7m8 0 9 7" fill="none" stroke="#bdd5fa" stroke-width="1.6"/></svg>Маяк</div>
+<nav class="mode" aria-label="Режим просмотра"><button id="grid">Канвас</button><button id="play">Прототип</button></nav>
+<button class="topAction" id="tool"></button>
+</header>
+<main id="canvas" class="dots"><div id="overview"></div></main>
+<main id="app" hidden></main>
+<dialog id="settings" aria-labelledby="modalHeading"><form id="exampleForm"><h2 id="modalHeading">Данные примера</h2><p>Изменения видны на артбордах в этом браузере. В пустом письме поля останутся чистыми.</p><div id="exampleFields"></div><p id="note" role="alert"></p><div class="actions"><button type="button" class="secondary" id="cancel">Отмена</button><button class="primary" type="submit">Применить</button></div><button style="margin-top:16px;color:var(--hint)" type="button" id="defaults">Вернуть исходный пример</button></form></dialog>
+<template id="hero"><svg viewBox="0 0 640 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Полосатый маяк на скалистом берегу на закате">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83bffc"/><stop offset=".58" stop-color="#ffceac"/><stop offset="1" stop-color="#ffc0a0"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#3375d0"/><stop offset="1" stop-color="#13367f"/></linearGradient>
+<pattern id="fleck" width="79" height="37" patternUnits="userSpaceOnUse"><path d="M2 4h3m12 7h3m29 7h7m14 7h2M6 22h7m6 11h2M56 3h7M27 27h6M34 1h2M1 30h2M64 32h3" stroke="#fff" stroke-width=".8" opacity=".4"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H640V210H0z"/>
+<circle cx="199" cy="142" r="69" fill="#fff3c9"/>
+<g fill="#fff6de">
+<path d="M0 55q30 10 54 4 35-6 55 12l60 6-36 4H0zM0 98h120l-47 4H0zm280-46 60-7q13-10 34-4 18-21 49-13l18 11 111 13zm-26 8h124l-56 4zM470 103l60-5q17-13 37-8 9-12 33-10l40-8v32z"/>
+<path opacity=".72" d="M0 129l76-6 26 6 102 6H0zm242-28h110l-91 4zM576 69h64v2h-50z"/>
+</g>
+<path fill="#929ad1" d="M0 140l43 5 31 16 22-1 35 14 56 10H0zm250 45 64-12 33-21 21-1 52-28 78 49 142-51v71z"/>
+<path fill="#566ba9" d="m0 154 30 7 11 13 61 10H0zm258 34 85-14 40-6 43-26 95 39z"/>
+<path fill="url(#sea)" d="M0 184h640v102H0z"/>
+<g fill="#ffdbad"><path d="M87 184h224l-73 4 19 2-74 2-34-4zm64 13 48-3 52 3-11 2h-82zm32 7 41-2-8 3zm-9 10 53-4-10 5zm12 8 18-1 11 2zm-49-16h25v2h-29zm100 4h16v1h-17z"/>
+<path d="M76 190h31v1H71zm206 3h42v1h-33zm-125 33h15v1h-15z"/></g>
+<g stroke="#92dfff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M0 199h57m-29 6h90m-21 9h47m95-11h47m-74 32h68M4 227h50m229-16h27m-198 29h32m-74 19h117m-40-8h56m-39 16h43m-147 5h66"/><path d="m0 255 20-5 30 1 77-4m-90-12 34-6 40 2 15-3 33-1m27 20 34-4 58 1" stroke="#57b5ef" stroke-width="4"/></g>
+<path d="M0 229q40-5 78 5l-55 2-23 5zm0 37 40-9 53 5 65-2-25 8-66 1-28 5zm75 20 68-11 80 1 75-14-19 24z" fill="#0b245c"/>
+<g stroke="#132b54" stroke-width="3" stroke-linecap="round" fill="none"><path d="M93 39q14-2 21 9 2-12 16-14M138 60q8-1 12 6 4-9 11-9M286 80q10-2 15 6 4-12 16-12M59 100q6-1 10 5 2-7 11-8"/></g>
+<path fill="#fff9cd" opacity=".55" d="M455 65 0 19v76l455-21z"/>
+<g><path fill="#152350" d="M444 81h38l-8 8 12 82h-56l19-83z"/>
+<path fill="#fff2d6" d="M452 85h20l11 82h-48z"/>
+<path fill="#ccb7bc" d="m466 85 6 1 11 81h-13z"/>
+<path d="M448 103h26l2 14h-31zm-7 32h38l2 14h-43z" fill="#f3513c"/>
+<path fill="#bb3e48" d="M467 103h7l2 14h-8zm2 32h10l2 14h-11z"/>
+<path fill="#142449" d="M442 78h39v5h-39zm7-17h26v18h-26zM445 61l16-10 17 10zM461 41h1v14h-1zm-4 50h3v7h-3zm-3 32h4v8h-4zm-5 33h6v10h-6z"/>
+<path fill="#fff2a1" d="M451 64h7v10h-7zm9 0h6v10h-6z"/>
+<path d="M442 79v-7h38v7m-34 0v-7m30 7v-7" fill="none" stroke="#142449" stroke-width="1.5"/>
+<path fill="#ffefca" d="M392 154h46v18h-46zm91-5h35v17h-35z"/><path fill="#ef5437" d="m384 154 12-14h28l16 14zm92-5 10-13h24l12 13z"/>
+<path fill="#17254d" d="m411 154 13-14 16 14v19h-29zm80-5 19-13 12 13v17h-31zm-94 4h6v7h-6z"/></g>
+<path fill="#162857" d="m640 87-42 26-61 20-12 20-47 11-76 2-21 10-12 28-50 13-12 15-33 2-24 19-64 33h454z"/>
+<path fill="#f38059" d="m640 87-40 24-28 4-40 22-11 16-48 12-70 1-28 9-13 29 38-23 58-8 35 1 54-18 25-27 53-8z"/>
+<path fill="#293d83" d="m640 109-81 41-24 25-37 11-5 47 39-41 38-8 23-38zm-253 80-63 25-20 29 34-17 19-5zm49-6-43 19-7 35-85 29 58 3 48-20z"/>
+<path fill="#0c1e49" d="m640 159-68 39-18 18-32 6-20 13-22 8-17 24-88 19h265zM0 286v-18l30 2 30 16z"/>
+<path d="m640 210-67 26-12 14-50 21-36 15h165z" fill="#273978"/>
+<path fill="#ff8864" d="m480 174-39 10-26 33 46-31zm152-57-32 17-11 15zm-277 90-36 9-12 16zm-30 43-50 7-25 20z"/>
+<path d="m220 264 25-13 40-4-25-3 28-6 17-8-7-8-11 9-40 4-11 10-44 13zm-48 22 17-9 18-1 14-12 28-1-32 12-16 11z" fill="#9adcf9"/>
+<path fill="url(#fleck)" d="M0 0h640v286H0z" opacity=".6"/></svg></template>
+<script>
+'use strict';
+const q=(sel,from=document)=>from.querySelector(sel);
+const icons={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ play:'<path d="M6 4v16l13-8z"/>',
+ restart:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
+ edit:'<path d="m4 16 13-13 4 4L8 20l-5 1zM14 6l4 4"/>',
+ open:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>',
+ desktop:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+ phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+ check:'<path d="m5 12 4.5 4.5L19 7"/>',
+ ok:'<circle cx="12" cy="12" r="9.5"/><path d="m7.8 12 3 3 5.5-6"/>',
+ error:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6m0 3.5v.1"/>'
+};
+function icon(key,w=18){return '<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg>'}
+const logo='<svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#183f99" d="M10 15h16l-2 4 3 12H9l3-12zM12 13V8l6-5 6 5v5zM4 32h28v2H4z"/><path d="M4 6 0 4v8l9-2zm28 0 4-2v8l-9-2z" fill="#f3714d"/><path d="M11 22h14" stroke="#fff" stroke-width="3"/><path d="M16 9h4v3h-4z" fill="#fff"/></svg>';
+const refs={company:['Название компании','Введите название'],text:['Текст письма','Введите текст приглашения'],label:['Подпись на кнопке','Текст кнопки'],unsubscribe:['Ссылка для отписки','https://'],url:['Адрес кнопки','https://'],utm_source:['utm_source','Источник'],utm_medium:['utm_medium','Канал'],utm_campaign:['utm_campaign','Кампания']};
+const example={company:'Маяк',text:'Приглашаем на вебинар о рассылках',label:'Записаться',unsubscribe:'https://example.org/unsubscribe',url:'https://example.org/webinar',utm_source:'mayak',utm_medium:'email',utm_campaign:'webinar'};
+const empty=Object.fromEntries(Object.keys(example).map(k=>[k,'']));
+const utms=['utm_source','utm_medium','utm_campaign'];
+const fields=[[],['company'],['text','label'],['unsubscribe'],['url',...utms],[]];
+const titles=['','Шапка письма','Основная часть','Футер','Ссылки и UTM-метки','Проверка'];
+const hints=['','Укажите название компании. Оно появится рядом с логотипом в шапке письма.','Добавьте приглашение на вебинар и подпись для кнопки регистрации.','Вставьте адрес страницы, на которой получатель сможет отписаться от писем.','Добавьте адрес и метки, чтобы отслеживать переходы из письма.'];
+const hero=q('#hero').innerHTML;
+const app=q('#app'),canvas=q('#canvas'),overview=q('#overview'),settings=q('#settings'),tool=q('#tool');
+let sample={...example},state={...empty},step=1,variant=2,phone=false,active=false;
+try{let saved=JSON.parse(localStorage.getItem('mayak-sample-v1'));if(saved&&Object.keys(empty).every(k=>typeof saved[k]==='string'))sample=saved}catch{}
+function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function parseAddress(s){
+ if(!/^https?:\/\/[^\s/?#]+/i.test(s.trim()))return null;
+ try{let u=new URL(s.trim());return u.hostname&&!u.username&&!u.password?u:null}catch{return null}
+}
+function address(data){
+ let u=parseAddress(data.url);if(!u)return '';
+ for(const k of utms){u.searchParams.delete(k);if(data[k].trim())u.searchParams.set(k,data[k].trim())}
+ return u.href
+}
+function issue(value){return !value.trim()?'Не указан адрес':parseAddress(value)?'':/^https?:\/\/(?:[/?#]|$)/i.test(value.trim())?'Не указано имя сайта':'Укажите адрес с http:// или https:// и именем сайта'}
+function checks(d){
+ let missing=utms.filter(k=>!d[k].trim());
+ return [['Ссылка для отписки',!d.unsubscribe.trim()?'Шаг 3. Футер — добавьте ссылку для отписки':issue(d.unsubscribe)?'Шаг 3. Футер — '+issue(d.unsubscribe):''],['Адрес кнопки',issue(d.url)?'Шаг 4. '+issue(d.url):''],['UTM-метки',missing.length?missing.join(', ')+' — заполните на шаге 4':'']]
+}
+function report(d){
+ let rows=checks(d),n=rows.filter(x=>x[1]).length;
+ let headline=['Ошибок в ссылках не найдено','Найдена 1 ошибка','Найдены 2 ошибки','Найдены 3 ошибки'][n];
+ return '<div class="status '+(n?'bad':'')+'">'+icon(n?'error':'check',32)+'</div><h1>'+headline+'</h1><div class="report">'+rows.map(([name,err])=>'<div class="testRow"><div>'+name+'<span class="'+(err?'bad':'')+'">'+icon(err?'error':'ok')+(err?'Ошибка':'В порядке')+'</span></div>'+(err?'<p>'+err+'</p>':'')+'</div>').join('')+'</div><p class="clarify">Проверены формат адресов и заполнение меток. Доступность сайтов не проверялась.</p>'
+}
+function input(k,d){
+ let v=esc(d[k]),params=' name="'+k+'" placeholder="'+refs[k][1]+'" autocomplete="off"';
+ return '<label class="field"><span>'+refs[k][0]+'</span>'+(k==='text'?'<textarea rows="3"'+params+'>'+v+'</textarea>':'<input'+params+' value="'+v+'"'+(k==='url'||k==='unsubscribe'?' inputmode="url"':'')+'>')+'</label>'
+}
+function controls(i,d){
+ if(i===5)return report(d);
+ let f=fields[i].map(k=>input(k,d));
+ let body=i===4?f[0]+'<div class="fields">'+f.slice(1).join('')+'</div><div class="linkbox"><span>Итоговый адрес кнопки</span><output>'+esc(address(d)||'Появится после ввода адреса')+'</output></div>':f.join('');
+ return '<h1>'+titles[i]+'</h1><p class="sub">'+hints[i]+'</p><form novalidate>'+body+'<div class="actions">'+(i>1?'<button type="button" class="secondary" data-back>Назад</button>':'')+'<button class="primary" type="submit">'+(i===4?'Проверить письмо':'Далее')+'</button></div></form>'
+}
+function preview(d,i){
+ let url=address(d),unsub=parseAddress(d.unsubscribe);
+ return '<div class="sender">'+logo+(d.company.trim()?'<span>'+esc(d.company)+'</span>':'<span class="blank"></span>')+'</div><div class="banner">'+hero.replace(/(id="|url\(#)(sky|sea|fleck)/g,'$1$2-'+i)+'</div><div class="message"><div class="messageText">'+esc(d.text.trim())+'</div><a class="cta" '+(url?'href="'+esc(url)+'"':'')+'>'+esc(d.label.trim())+'</a></div><div class="details">team@example.org · +7 (000) 000-00-00'+(d.unsubscribe.trim()?'<a '+(unsub?'href="'+esc(unsub.href)+'"':'')+'>Отписаться</a>':'<span class="blank"></span>')+'</div>'
+}
+function surface(i,d,key,mobile=false){
+ let progress=Array.from({length:5},(_,k)=>'<span class="'+(k<i?'on':'')+'"></span>').join('');
+ return '<div class="surface"><section class="edit '+(i===4?'compact':'')+'"><div class="panel"><div class="steps"><b>Шаг '+i+' из 5</b><span>Приглашение на вебинар</span></div><div class="progress">'+progress+'</div>'+controls(i,d)+'</div></section><section class="pane dots '+(mobile?'phone':'')+'"><div class="previewHead"><span>Предпросмотр письма</span><div class="devices"><button type="button" data-device="desktop" aria-label="Компьютер" aria-pressed="'+!mobile+'">'+icon('desktop')+'</button><button type="button" data-device="phone" aria-label="Телефон" aria-pressed="'+mobile+'">'+icon('phone')+'</button></div></div><article class="mail">'+preview(d,key)+'</article></section></div>'
+}
+function header(show){
+ canvas.hidden=!show;app.hidden=show;
+ q('#grid').setAttribute('aria-pressed',String(show));q('#play').setAttribute('aria-pressed',String(!show));
+ tool.innerHTML=show?icon('edit')+'Данные примера':icon('restart')+'Начать заново';
+ document.title=show?'Маяк — канвас письма':'Маяк — '+titles[step];
+}
+function render(){
+ active=true;header(false);app.innerHTML=surface(step,state,'app',phone);
+ let form=q('form',app);
+ if(form){
+  form.oninput=ev=>{
+   state[ev.target.name]=ev.target.value;
+   q('.mail',app).innerHTML=preview(state,'app');
+   if(step===4)q('output',app).textContent=address(state)||'Появится после ввода адреса';
+  };
+  form.onsubmit=ev=>{ev.preventDefault();if(step<5){step++;render()}};
+  if(step>1)q('[data-back]',app).onclick=()=>{step--;render()};
+ }
+ q('.mail',app).onclick=e=>{if(e.target.closest('a'))e.preventDefault()};
+ for(let b of app.querySelectorAll('[data-device]'))b.onclick=()=>{
+  phone=b.dataset.device==='phone';q('.pane',app).classList.toggle('phone',phone);
+  for(let item of app.querySelectorAll('[data-device]'))item.setAttribute('aria-pressed',String(item===b));
+ };
+ window.scrollTo(0,0);
+ let heading=q('h1',app);heading.tabIndex=-1;heading.focus({preventScroll:true});
+}
+function start(i=1,d=empty){
+ step=i;state={...d};phone=false;render();
+}
+function boards(){
+ return [
+ ['Пустое письмо',1,{...empty},'<span>Шаг 1</span>'],
+ ['Содержание',variant,variant===2?{...empty,company:sample.company,text:sample.text,label:sample.label}:{...sample,url:'',utm_source:'',utm_medium:'',utm_campaign:''},'<div class="variant"><button data-var="2" aria-pressed="'+(variant===2)+'">2 · Текст</button><button data-var="3" aria-pressed="'+(variant===3)+'">3 · Футер</button></div>'],
+ ['Ссылки и метки',4,{...sample},'<span>Шаг 4</span>'],
+ ['Результат',5,{...sample},'<span class="good">'+icon('ok',17)+' Шаг 5 · Успех</span>'],
+ ['Нет ссылки для отписки',5,{...sample,unsubscribe:''},'<span class="bad">'+icon('error',17)+' Шаг 5 · Ошибка</span>']
+ ]
+}
+const scale=el=>{if(el.clientWidth)q('.surface',el).style.transform='scale('+(el.clientWidth/1080)+')'};
+const observer=new ResizeObserver(entries=>entries.forEach(x=>scale(x.target)));
+function gallery(){
+ observer.disconnect();header(true);
+ let list=boards();
+ overview.innerHTML='<section class="intro"><div class="kicker">Прототип · 5 артбордов</div><h1>Пошаговая сборка письма</h1><p>Откройте любой экран с примером или соберите своё приглашение на вебинар с первого шага.</p><button class="primary" id="start">'+icon('play',19)+'Начать с нуля</button></section>'+list.map(([name,i,d,cap],k)=>'<section class="holder"><div class="cap"><h2>'+name+'</h2>'+cap+'</div><div class="mini"><div inert aria-hidden="true">'+surface(i,d,'tile'+k)+'</div><button aria-label="Открыть — '+name+'" data-board="'+k+'"><span class="lens">'+icon('open',20)+'</span></button></div></section>').join('');
+ overview.querySelectorAll('.mini').forEach(el=>{scale(el);observer.observe(el)});
+ q('#start').onclick=()=>start();
+ for(let b of overview.querySelectorAll('[data-board]'))b.onclick=()=>{let [,i,d]=list[Number(b.dataset.board)];start(i,d)};
+ for(let b of overview.querySelectorAll('[data-var]'))b.onclick=()=>{variant=Number(b.dataset.var);gallery();q('[data-var="'+variant+'"]').focus({preventScroll:true})};
+}
+function exampleFields(data){
+ q('#exampleFields').innerHTML=Object.keys(refs).map(k=>input(k,data)).join('');
+ q('#note').textContent='';
+}
+q('#grid').innerHTML=icon('grid')+'Канвас';q('#play').innerHTML=icon('play')+'Прототип';
+q('#grid').onclick=()=>{gallery();window.scrollTo(0,0)};
+q('#play').onclick=()=>{if(active)render();else start()};
+tool.onclick=()=>{if(!canvas.hidden){exampleFields(sample);settings.showModal()}else start()};
+q('#cancel').onclick=()=>settings.close();
+q('#defaults').onclick=()=>exampleFields(example);
+q('#exampleForm').onsubmit=e=>{
+ e.preventDefault();let data=Object.fromEntries(new FormData(e.target));
+ let problem=checks(data).find(x=>x[1]);
+ if(problem||Object.values(data).some(t=>!t.trim())){q('#note').textContent=problem?problem.join(' · '):'Заполните все поля примера.';return}
+ sample=data;try{localStorage.setItem('mayak-sample-v1',JSON.stringify(data))}catch{}
+ settings.close();gallery();
+};
+if(location.hash==='#start')start();else gallery();
+</script></body></html>
